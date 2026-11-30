@@ -24,6 +24,7 @@ The public site for **Carventory – Vehicle Passport**. It's plain HTML, CSS an
 | Any visible text | `languages/<lang>.json` (**all 11 files**), plus the English fallback text in `index.html` |
 | Prices | `pricing.json` only: `b2b.<role>.<tier>.{JOD,USD,AED}` |
 | Plan feature lists | `pricing_features` in every language file |
+| Hero photos (home page) | `assets/hero/<name>-<w>.webp`, generated: `python3 -I tools/build_hero_images.py` from `_design/hero/` (edit `IMAGES` to add a photo or change a crop). Parallax speed per layer: `data-parallax` in `index.html` |
 | Supported Vehicle Types images | `assets/vehicles/<type>-<w>.webp`, generated: `python3 -I tools/build_vehicle_images.py` from the Figma renders in `_design/vehicle-3d/` (edit `SOURCES` to remap a type) |
 | Colours, spacing, radius, type | `--cv-*` tokens at the top of `style.css` |
 | Logo | `assets/logo-mark-light.svg` / `logo-mark-dark.svg` (swapped by `applyTheme` in `script.js`) |

@@ -40,11 +40,14 @@ languages/*.json      All visible text, one file per language (same keys in ever
 assets/
   logo-mark-light.svg / logo-mark-dark.svg   Header logo (swaps with the theme)
   app-icon.svg, favicon-32.png, apple-touch-icon.png   Browser tab and home-screen icon
+  hero/<name>-<w>.webp      Home hero photos (built by tools/build_hero_images.py from _design/hero/)
   vehicles/<type>-<w>.webp  Supported vehicle type images: 3D renders from Figma, 320/640/960 px
                       (built by tools/build_vehicle_images.py from _design/vehicle-3d/)
   fonts/              Self-hosted Inter and IBM Plex Sans Arabic (OFL licences included)
 _design/vehicle-3d/   Figma 3D render sources (PNG). Not published: Jekyll skips "_" folders
+_design/hero/         Hero photo sources (product shots + 2 template screenshots, cropped by the build script)
 tests/
+  hero.test.js            Hero: placement, translations, images, parallax, reduced motion, phone width
   vehicle-types.test.js   Vehicle types section
   pricing.test.js         Pricing data, translations and the Pricing tab UI
 legal.js              Language and theme for the legal pages
@@ -64,15 +67,16 @@ docs/PROJECT_STATUS.md    This file
 
 ### Page sections
 1. **Header:** logo (opens the site in a new browser tab), title, tagline, language menu, dark-mode button
-2. **Tabs:** About Us · Contact Us · Who We Are · Our Services · **Pricing**. A link like `/#pricing` opens that tab directly.
-3. **About Us:** product description, features, Mobile Applications (iOS / Android cards with the app icon)
-4. **Contact Us:** phone (tap to call), address, contact form
-5. **Who We Are:** company info and values (a stats block is commented out in `index.html`)
-6. **Our Services:** POS, workshop and mobile service cards, plus "View Pricing" and "Schedule Demo" buttons
-7. **Pricing:** switches for businesses/vehicle owners, role and currency; 3 plan cards. "Get started" opens the contact form with the plan pre-filled in the subject.
-8. **Supported Vehicle Types:** cars, trucks, buses, motorcycles, all types. Each card opens its own page `/vehicles/<type>/` with its 3D render and a short description (`vehicle_<type>_desc` keys, all 11 languages; `?lang=` works too).
-9. **Footer:** "Carventory – Vehicle Passport is coming soon" and "© {year} Mohammad Khaleel Suliman. All rights reserved."
-10. **Legal pages** (separate pages, **not linked from the site yet**): `/privacy/`, `/terms/` (car owners), `/terms/business/`. English and Arabic on the same page, chosen with `?lang=en|ar` or the language picked on the site.
+2. **Hero:** dark-tech showcase above the tabs: headline, "See plans" (opens Pricing), bearing / tyre / wrench photos in Electric Blue "HUD" frames and a strip of 4 tool photos. The layers drift at different speeds on scroll (`initHeroParallax` in `script.js`); off with reduced motion. Always dark in both themes.
+3. **Tabs:** About Us · Contact Us · Who We Are · Our Services · **Pricing**. A link like `/#pricing` opens that tab directly.
+4. **About Us:** product description, features, Mobile Applications (iOS / Android cards with the app icon)
+5. **Contact Us:** phone (tap to call), address, contact form
+6. **Who We Are:** company info and values (a stats block is commented out in `index.html`)
+7. **Our Services:** POS, workshop and mobile service cards, plus "View Pricing" and "Schedule Demo" buttons
+8. **Pricing:** switches for businesses/vehicle owners, role and currency; 3 plan cards. "Get started" opens the contact form with the plan pre-filled in the subject.
+9. **Supported Vehicle Types:** cars, trucks, buses, motorcycles, all types. Each card opens its own page `/vehicles/<type>/` with its 3D render and a short description (`vehicle_<type>_desc` keys, all 11 languages; `?lang=` works too).
+10. **Footer:** "Carventory – Vehicle Passport is coming soon" and "© {year} Mohammad Khaleel Suliman. All rights reserved."
+11. **Legal pages** (separate pages, **not linked from the site yet**): `/privacy/`, `/terms/` (car owners), `/terms/business/`. English and Arabic on the same page, chosen with `?lang=en|ar` or the language picked on the site.
 
 ---
 
@@ -91,7 +95,8 @@ docs/PROJECT_STATUS.md    This file
 | #22 | **Legal pages** for the website and the mobile apps, generated from the drafts (still draft, unlinked) |
 | #23 | **Vehicle type pages**: each Supported Vehicle Types card opens a page with its icon and description |
 | #24 | **3D vehicle renders** from Figma replace the line icons in Supported Vehicle Types and on the vehicle pages (WebP 320/640/960, "All Types" is a 2x2 grid); the site keeps working when EmailJS/reCAPTCHA are blocked |
-| *(open)* | Moved the 3D render sources to `_design/vehicle-3d/` so GitHub Pages no longer publishes them (36 MB) |
+| #25 | Moved the 3D render sources to `_design/vehicle-3d/` so GitHub Pages no longer publishes them (36 MB) |
+| *(open)* | **Hero** above the tabs: dark-tech parallax showcase with the bearing, tyre and wrench photos and a 4-photo strip; 3 new text keys in all 11 languages |
 
 ### Current prices (monthly, suggested; see `pricing.json`)
 | | Basic | Pro | Enterprise |

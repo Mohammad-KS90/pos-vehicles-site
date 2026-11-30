@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
         initTabSystem,
         initButtonInteractions,
         initScrollAnimations,
+        initHeroParallax,
         initHoverEffects,
         initFormHandling,
         initLanguageSwitcher,
@@ -211,7 +212,7 @@ function initFormHandling() {
 
 /* ================= SCROLL ================= */
 function initScrollAnimations() {
-    const sections = document.querySelectorAll('.tab-pane section');
+    const sections = document.querySelectorAll('.tab-pane section, .hero-reveal');
     sections.forEach(section => section.classList.add('fade-in'));
 
     const observer = new IntersectionObserver(entries => {
@@ -221,6 +222,47 @@ function initScrollAnimations() {
     }, { threshold: 0.1 });
 
     sections.forEach(section => observer.observe(section));
+}
+
+/* ================= HERO PARALLAX ================= */
+// Layers marked data-parallax="<speed>" drift vertically at their own speed while
+// the hero is on screen. Only a CSS variable (--py, used in a transform) changes,
+// at most once per frame, and the scroll listener exists only while the hero is
+// visible. Off for people who ask for reduced motion.
+const HERO_PARALLAX_MAX = 120; // px, keeps panels inside the hero
+
+function initHeroParallax() {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    const layers = Array.from(hero.querySelectorAll('[data-parallax]'));
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!layers.length || reduceMotion?.matches || !('IntersectionObserver' in window)) return;
+
+    let frame = 0;
+    const update = () => {
+        frame = 0;
+        const rect = hero.getBoundingClientRect();
+        // Distance between the hero's centre and the viewport's centre
+        const offset = rect.top + rect.height / 2 - window.innerHeight / 2;
+        const scale = window.innerWidth < 768 ? 0.5 : 1;
+        for (const el of layers) {
+            const speed = parseFloat(el.dataset.parallax) || 0;
+            const y = Math.max(-HERO_PARALLAX_MAX, Math.min(HERO_PARALLAX_MAX, -offset * speed * scale));
+            el.style.setProperty('--py', `${y.toFixed(1)}px`);
+        }
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+    new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll, { passive: true });
+            onScroll();
+        } else {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+        }
+    }).observe(hero);
 }
 
 /* ================= HOVER ================= */

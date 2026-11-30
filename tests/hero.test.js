@@ -100,13 +100,32 @@ test('every hero image is a local WebP that loads, with width/height and empty a
     for (const img of imgs) {
       const files = [img.src, ...img.srcset.split(',').map(c => c.trim().split(/\s+/)[0]).filter(Boolean)];
       for (const f of files) {
-        assert.match(f, /^assets\/hero\/[a-z0-9-]+-\d+\.webp$/, `${f} is not a hero WebP`);
+        assert.match(f, /^assets\/hero\/[a-z0-9-]+-b-\d+\.webp$/, `${f} is not a hero WebP`);
         assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} is missing`);
       }
       assert.ok(img.loaded, `${img.src} did not load`);
       assert.ok(img.w && img.h, `${img.src} has no width/height`);
       assert.equal(img.alt, '', `${img.src} should be decorative`);
     }
+  } finally { await close(); }
+});
+
+test('hero images carry the brand grade (cool Electric Blue cast, no warm tint)', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.$$eval('.hero img', imgs => imgs.forEach(i => { i.loading = 'eager'; }));
+    await page.waitForFunction(() => [...document.querySelectorAll('.hero img')].every(i => i.complete && i.naturalWidth));
+    const casts = await page.$$eval('.hero img', imgs => imgs.map(img => {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 64, 64);
+      const d = ctx.getImageData(0, 0, 64, 64).data;
+      let r = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; }
+      return { src: img.getAttribute('src'), r: r / (d.length / 4), b: b / (d.length / 4) };
+    }));
+    for (const c of casts) assert.ok(c.b >= c.r, `${c.src} looks warm (mean R ${c.r.toFixed(0)} > B ${c.b.toFixed(0)}): not brand-graded`);
   } finally { await close(); }
 });
 

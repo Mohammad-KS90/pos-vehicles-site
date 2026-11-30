@@ -1360,6 +1360,225 @@ html[dir="rtl"] .vehicle-page-desc {
   gap: var(--cv-space-sm) var(--cv-space-xl);
 }
 
+/* ================== HERO ================== */
+/* Dark-tech showcase above the tabs. Always dark (brand black) in both themes:
+   Electric Blue grid + scan lines, product photos in angled "HUD" frames that
+   drift at different speeds (initHeroParallax in script.js sets --py). */
+.hero {
+  --hero-text: var(--cv-ink-0);
+  --hero-text-muted: color-mix(in srgb, var(--cv-ink-0) 72%, transparent);
+  --hero-line: color-mix(in srgb, var(--cv-brand) 16%, transparent);
+  --hero-glow: color-mix(in srgb, var(--cv-brand) 55%, transparent);
+  --hero-cut: 16px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin-bottom: var(--cv-space-xxl);
+  padding: var(--cv-space-xxxl) var(--cv-space-xxl) var(--cv-space-xxl);
+  border: 1px solid color-mix(in srgb, var(--cv-brand) 35%, transparent);
+  border-radius: var(--cv-radius-xl);
+  background-color: var(--cv-ink-900);
+  /* Grid: thin Electric Blue lines every 40px (a texture, not a colour gradient) */
+  background-image:
+    linear-gradient(var(--hero-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hero-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: var(--hero-text);
+}
+
+/* Scan lines over everything except the copy */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: var(--cv-space-xxl);
+  min-height: 460px;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  text-align: start;
+}
+
+.hero-title {
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--hero-text);
+  margin-bottom: var(--cv-space-lg);
+  text-align: start;
+  text-shadow: 0 0 24px var(--hero-glow);
+}
+
+/* Keep the global h2 accent line, but under the start of the title */
+.hero-title::after {
+  margin-inline: 0;
+}
+
+.hero-subtitle {
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--hero-text-muted);
+  max-width: 460px;
+  margin-bottom: var(--cv-space-xl);
+}
+
+/* Product stage: three overlapping HUD panels */
+.hero-stage {
+  position: relative;
+  height: 440px;
+}
+
+.hero-panel {
+  position: absolute;
+  /* --py comes from script.js (parallax), --rot is a fixed tilt per panel */
+  transform: translate3d(0, var(--py, 0px), 0) rotate(var(--rot, 0deg));
+  will-change: transform;
+  /* Glow follows the clipped shape (box-shadow would be clipped away) */
+  filter: drop-shadow(0 0 14px var(--hero-glow));
+}
+
+.hero-panel-frame {
+  padding: 1px;                      /* the 1px Electric Blue edge */
+  background: var(--cv-brand);
+  clip-path: polygon(var(--hero-cut) 0, 100% 0, 100% calc(100% - var(--hero-cut)),
+    calc(100% - var(--hero-cut)) 100%, 0 100%, 0 var(--hero-cut));
+}
+
+.hero-panel-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  clip-path: inherit;
+}
+
+.hero-panel--tyre {
+  width: 46%;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  --rot: 3deg;
+}
+
+.hero-panel--bearing {
+  width: 50%;
+  inset-block-start: 12%;
+  inset-inline-start: 4%;
+  z-index: 1;
+  --rot: -4deg;
+}
+
+.hero-panel--wrench {
+  width: 62%;
+  inset-block-end: 0;
+  inset-inline-end: 8%;
+  z-index: 2;
+  --rot: -2deg;
+}
+
+/* Photo strip (scattered row, like a contact sheet) */
+.hero-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cv-space-xl);
+  margin-top: var(--cv-space-xxxl);
+}
+
+.hero-strip-item {
+  flex: 0 1 20%;
+  max-width: 220px;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+  border: 1px solid color-mix(in srgb, var(--cv-brand) 45%, transparent);
+  border-radius: var(--cv-radius-sm);
+  overflow: hidden;
+  opacity: 0.9;
+}
+
+.hero-strip-item:nth-child(2) { margin-top: var(--cv-space-xxxl); }
+.hero-strip-item:nth-child(3) { margin-top: var(--cv-space-lg); }
+.hero-strip-item:nth-child(4) { margin-top: calc(var(--cv-space-xxxl) * 1.5); }
+
+.hero-strip-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Button keeps Action Blue; only the focus ring stands out on black */
+.hero .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px var(--hero-glow);
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: var(--cv-space-xxl) var(--cv-space-lg) var(--cv-space-xl);
+  }
+
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: var(--cv-space-xxl);
+  }
+
+  .hero-title {
+    font-size: 32px;
+  }
+
+  .hero-subtitle {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .hero-stage {
+    height: 340px;
+  }
+
+  .hero-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--cv-space-sm);
+    margin-top: var(--cv-space-xxl);
+  }
+
+  .hero-strip-item {
+    max-width: none;
+  }
+
+  .hero-strip-item:nth-child(n) {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    --hero-cut: 10px;
+  }
+
+  .hero-title {
+    font-size: 28px;
+  }
+
+  .hero-stage {
+    height: 280px;
+  }
+}
+
 /* ================== MISC ================== */
 .fade-in {
   opacity: 0;
@@ -1431,6 +1650,14 @@ html[dir="rtl"] .vehicle-page-desc {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-panel,
+  .hero-strip-item {
+    --py: 0px !important;
+    will-change: auto;
   }
 }
 
